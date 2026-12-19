@@ -1,0 +1,34 @@
+name: lx-subsonic-bridge
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build arm64 image
+        run: |
+          docker buildx build \
+            --platform linux/arm64 \
+            -t lx-subsonic-bridge:latest \
+            --load .
+
+      - name: Save image
+        run: docker save -o lx-subsonic-bridge.tar lx-subsonic-bridge:latest
+
+      - name: Upload image tar
+        uses: actions/upload-artifact@v4
+        with:
+          name: lx-subsonic-bridge
+          path: lx-subsonic-bridge.tar
+          compression-level: 0
